@@ -82,6 +82,11 @@ rectangle, then exports again. Input preparation/read and application launch are
 outside the clock; protocol/serialization, rendering and encoding are included.
 Pillow validates exported dimensions, roundtrip premultiplied RGBA (tolerance 3),
 the expected rectangle and untouched alpha **outside** the measured interval.
+It also checks that each of the three label regions visibly changes; document
+metadata alone is not proof that text reached the exported image. Inter-Regular
+is loaded before the timed browser tasks and its SHA256 is recorded. If only the
+annotation check fails, the valid roundtrip sample remains in the raw results,
+the annotation time is omitted and the runner still returns a nonzero exit code.
 Failures retain their error instead of being assigned a zero score. A phase has
 a 60-second timeout. Reports preserve five samples, median, range, standard
 deviation, CPU/OS/load, commits and binary/input/output SHA256. Fresh contexts do
@@ -93,3 +98,9 @@ serialization costs. These observations cannot establish a ranking of editor
 speed, first-time ease or user task completion. Browser startup, native dialogs,
 Finder/Open With, physical clipboard ownership and first-time users must retain
 their separate evidence status in the report.
+
+Native document creation may defer PNG decoding until export. Compare complete
+create/import-and-export routes rather than treating every adapter's `open`
+field as the same decoder phase. Native API/MCP share a process and caches within
+the run; protocol figures do not establish that one transport is intrinsically
+faster. See the [7 December evidence and explicit gaps](benchmarks/2026-12-07.md).
