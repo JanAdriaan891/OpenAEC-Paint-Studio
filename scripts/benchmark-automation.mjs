@@ -16,6 +16,8 @@ const arg=(name,fallback)=>process.argv.includes(name)?process.argv[process.argv
 const output=resolve(root,arg('--output','artifacts/automation-benchmark'));
 const repeats=Number(arg('--samples','5'));
 const products=arg('--products','paint-api,paint-mcp,jspaint,photopea').split(',');
+const cases=arg('--sizes','1200x800,3840x2160').split(',').map(s=>s.split('x').map(Number));
+if(cases.some(([w,h])=>!Number.isInteger(w)||!Number.isInteger(h)||w<800||h<600||w>4096||h>4096))throw Error('Invalid input sizes');
 if(!Number.isInteger(repeats)||repeats<1||repeats>20)throw Error('samples must be 1..20');
 if(products.some(p=>!['paint-api','paint-mcp','jspaint','photopea'].includes(p)))throw Error('Unknown product');
 const reference=resolve(root,arg('--jspaint','artifacts/references/jspaint'));
@@ -32,6 +34,9 @@ const environment={date_utc:new Date().toISOString(),commit:command('git',['rev-
  method:'Technical automation routes, not UI/usability or cold-start speed. Fresh browser context per sample; sequential on one shared host. Input generation/read, application launch and independent PNG verification excluded. Client protocol/serialization and PNG encoding included. HTTP, local JS Paint test adapter and Photopea messaging have different overheads; no overall editor speed ranking.'};
 const rows=[];const processes=[];let browser,server;
 const data=await mkdtemp(join(tmpdir(),'paint-automation-'));
+const font=await readFile(join(root,'assets/fonts/Inter-Regular.ttf'));
+const fontBase64=font.toString('base64');
+environment.font={postscript_name:'Inter-Regular',sha256:sha(font)};
 await mkdir(output,{recursive:true});
 const photoHtml=`<!doctype html><meta charset="utf-8"><iframe id="pp"></iframe><script>
 const pp=document.getElementById('pp');let pending;let readyResolve;
@@ -76,11 +81,11 @@ try{
   callMcp=async(name,args)=>{const result=await rpc('tools/call',{name,arguments:args});if(result.isError)throw Error(JSON.stringify(result));return name==='paint_export_png'?Buffer.from(result.content[0].data,'base64'):JSON.parse(result.content[0].text);};
   environment.paint_mcp_binary_sha256=sha(await readFile(join(root,'target/release/paint-mcp')));
  }
- for(const product of products)for(const [width,height] of [[1200,800],[3840,2160]]){
+ for(const product of products)for(const [width,height] of cases){
   const inputPath=join(output,`${width}x${height}.png`);
   command('python3',[join(root,'scripts/benchmark-input.py'),inputPath,String(width),String(height)]);
   const input=await readFile(inputPath);const inputBase64=input.toString('base64');
-  const row={product,input:{width,height,sha256:sha(input)},load_average_before:loadavg(),samples:[],errors:[]};rows.push(row);
+  const row={product,input:{width,height,sha256:sha(input)},load_average_before:loadavg(),samples:[],errors:[],workflow_errors:[]};rows.push(row);
   for(let repeat=1;repeat<=repeats;repeat++){
    let context;try{
     let adapter,metadata={};
@@ -96,33 +101,34 @@ try{
      page.on('dialog',d=>d.dismiss());
      if(product==='jspaint'){
       await page.goto(base,{waitUntil:'load',timeout:60000});await page.waitForFunction(()=>typeof main_canvas!=='undefined'&&window.open_from_file);
-      await page.evaluate(async({inputBase64})=>{window.benchFunctions=await import('./src/functions.js');window.benchBlob=new File([Uint8Array.from(atob(inputBase64),c=>c.charCodeAt(0))],'benchmark.png',{type:'image/png'});},{inputBase64});
+      await page.evaluate(async({inputBase64,fontBase64})=>{const font=await new FontFace('PaintBenchInter',Uint8Array.from(atob(fontBase64),c=>c.charCodeAt(0))).load();document.fonts.add(font);window.benchFunctions=await import('./src/functions.js');window.benchBlob=new File([Uint8Array.from(atob(inputBase64),c=>c.charCodeAt(0))],'benchmark.png',{type:'image/png'});},{inputBase64,fontBase64});
       adapter={open:()=>page.evaluate(()=>new Promise((resolve,reject)=>{benchFunctions.read_image_file(benchBlob,(e,info)=>{if(e)reject(String(e));else benchFunctions.open_from_image_info(info,resolve,reject);});})),
        export:async()=>Buffer.from(await page.evaluate(async()=>{const blob=await new Promise(resolve=>benchFunctions.write_image_file(main_canvas,'image/png',resolve));return Array.from(new Uint8Array(await blob.arrayBuffer()));})),
-       annotate:()=>page.evaluate(()=>{benchFunctions.undoable({name:'Benchmark annotations'},()=>{main_ctx.save();main_ctx.font='24px sans-serif';main_ctx.textBaseline='top';main_ctx.fillStyle='#000000';for(let i=0;i<3;i++)main_ctx.fillText('Label '+(i+1),50+i*160,50+i*30);main_ctx.fillStyle='#d97706';main_ctx.fillRect(600,100,200,120);main_ctx.restore();});})};
+       annotate:()=>page.evaluate(()=>{benchFunctions.undoable({name:'Benchmark annotations'},()=>{main_ctx.save();main_ctx.font='24px PaintBenchInter';main_ctx.textBaseline='top';main_ctx.fillStyle='#000000';for(let i=0;i<3;i++)main_ctx.fillText('Label '+(i+1),50+i*160,50+i*30);main_ctx.fillStyle='#d97706';main_ctx.fillRect(600,100,200,120);main_ctx.restore();});})};
       metadata={version:'1.1.0',commit:pin,editable_text:false,route:'pinned local test adapter: real image reader/history/PNG writer; Canvas2D annotation callback, not a public automation or editable text API'};
      }else if(product==='photopea'){
       const assets=[];page.on('response',r=>{if(r.url().startsWith('https://www.photopea.com/')&&/\.js(\?|$)/.test(r.url()))assets.push({url:r.url(),etag:r.headers()['etag'],last_modified:r.headers()['last-modified']});});
       await page.goto(base+'/photopea.html',{waitUntil:'domcontentloaded'});
       await page.evaluate(()=>Promise.race([window.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('Photopea API did not become ready')),90000))]));
+      await page.evaluate(b64=>apiSend(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer).then(()=>null),fontBase64);
       await page.evaluate(b64=>{window.benchInput=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer;},inputBase64);
       const info=await page.evaluate(async()=>{const r=await apiSend('app.echoToOE(JSON.stringify({version:app.version}));');return r.text;});
       const send=script=>page.evaluate(script=>apiSend(script).then(r=>r.text),script);
       adapter={open:()=>page.evaluate(()=>apiSend(benchInput).then(()=>null)),export:async()=>Buffer.from(await page.evaluate(async()=>{const r=await apiSend('app.activeDocument.saveToOE("png");');if(r.binary.length!==1)throw Error('No PNG returned');return Array.from(new Uint8Array(r.binary[0]));})),
-       annotate:()=>send('app.preferences.rulerUnits=Units.PIXELS; var d=app.activeDocument; for(var i=0;i<3;i++){var l=d.artLayers.add();l.kind=LayerKind.TEXT;l.textItem.contents="Label "+(i+1);l.textItem.size=24;l.textItem.position=[50+i*160,50+i*30];} var r=d.artLayers.add();d.selection.select([[600,100],[800,100],[800,220],[600,220]]);var c=new SolidColor();c.rgb.hexValue="d97706";d.selection.fill(c);d.selection.deselect();')};
+       annotate:async()=>{metadata.annotation_info=await send('app.preferences.rulerUnits=Units.PIXELS; var d=app.activeDocument;var black=new SolidColor();black.rgb.hexValue="000000"; for(var i=0;i<3;i++){var l=d.artLayers.add();d.activeLayer=l;l.kind=LayerKind.TEXT;var t=l.textItem;t.kind=TextType.POINTTEXT;t.font="Inter-Regular";t.contents="Label "+(i+1);t.size=24;t.color=black;t.position=[50+i*160,50+i*30];} var r=d.artLayers.add();d.activeLayer=r;d.selection.select([[600,100],[800,100],[800,220],[600,220]]);var c=new SolidColor();c.rgb.hexValue="d97706";d.selection.fill(c);d.selection.deselect();var a=[];for(var j=0;j<d.layers.length;j++){var z=d.layers[j];a.push({name:z.name,kind:z.kind,bounds:z.bounds,visible:z.visible,text:z.kind==LayerKind.TEXT?z.textItem.contents:null,font:z.kind==LayerKind.TEXT?z.textItem.font:null,size:z.kind==LayerKind.TEXT?z.textItem.size:null,position:z.kind==LayerKind.TEXT?z.textItem.position:null});}app.echoToOE(JSON.stringify({layers:a}));');console.log('Photopea annotation metadata',JSON.stringify(metadata.annotation_info));}};
       metadata={version:info,assets,editable_text:true,route:'documented Live Messaging API, dated web build; no UI timing'};
      }else throw Error('Unknown product '+product);
     }
     const label=product+' '+width+' '+repeat;
     const start=performance.now();await bounded(label+' open',()=>adapter.open());const opened=performance.now();const roundtrip=await bounded(label+' export',()=>adapter.export());const exported=performance.now();await bounded(label+' annotate',()=>adapter.annotate());const annotated=await bounded(label+' annotated export',()=>adapter.export());const finished=performance.now();
     const stem=`${product}-${width}x${height}-${repeat}`;
-    const validations={};for(const [task,bytes] of [['roundtrip',roundtrip],['annotate',annotated]]){const path=join(output,stem+'-'+task+'.png');await writeFile(path,bytes);validations[task]=JSON.parse(command('python3',[join(root,'scripts/benchmark-verify.py'),inputPath,path,task]));}
-    row.samples.push({repeat,metadata,timings_ms:{open:opened-start,export_png:exported-opened,open_and_export:exported-start,annotate_and_export:finished-exported},outputs:{roundtrip_sha256:sha(roundtrip),annotated_sha256:sha(annotated),roundtrip_bytes:roundtrip.length,annotated_bytes:annotated.length},validation:validations});
-    console.log(product,width,repeat,'PASS');
+    const validations={};for(const [task,bytes] of [['roundtrip',roundtrip],['annotate',annotated]]){const path=join(output,stem+'-'+task+'.png');await writeFile(path,bytes);try{validations[task]=JSON.parse(command('python3',[join(root,'scripts/benchmark-verify.py'),inputPath,path,task]));}catch(error){if(task!=='annotate')throw error;validations.annotate={passed:false,error:String(error)};row.workflow_errors.push({repeat,task,error:String(error)});}}
+    row.samples.push({repeat,metadata,timings_ms:{open:opened-start,export_png:exported-opened,open_and_export:exported-start,...(validations.annotate.passed===false?{}:{annotate_and_export:finished-exported})},outputs:{roundtrip_sha256:sha(roundtrip),annotated_sha256:sha(annotated),roundtrip_bytes:roundtrip.length,annotated_bytes:annotated.length},validation:validations});
+    console.log(product,width,repeat,validations.annotate.passed===false?'ROUNDTRIP PASS; ANNOTATION NOT VALIDATED':'PASS');
    }catch(error){row.errors.push({repeat,error:String(error)});console.log(product,width,repeat,'ERROR',String(error));if(product==='photopea'&&row.samples.length===0)break;}finally{await context?.close();}
    await writeFile(join(output,'results.json'),JSON.stringify({environment,results:rows},null,2)+'\n');
   }
-  row.summary={};for(const phase of Object.keys(row.samples[0]?.timings_ms||{})){const values=row.samples.map(s=>s.timings_ms[phase]).sort((a,b)=>a-b);const mean=values.reduce((a,b)=>a+b,0)/values.length;row.summary[phase]={median_ms:values.length%2?values[Math.floor(values.length/2)]:(values[values.length/2-1]+values[values.length/2])/2,min_ms:values[0],max_ms:values.at(-1),stdev_ms:Math.sqrt(values.reduce((s,v)=>s+(v-mean)**2,0)/values.length)};}
+  row.summary={};for(const phase of new Set(row.samples.flatMap(s=>Object.keys(s.timings_ms)))){const values=row.samples.map(s=>s.timings_ms[phase]).filter(Number.isFinite).sort((a,b)=>a-b);const mean=values.reduce((a,b)=>a+b,0)/values.length;row.summary[phase]={samples:values.length,median_ms:values.length%2?values[Math.floor(values.length/2)]:(values[values.length/2-1]+values[values.length/2])/2,min_ms:values[0],max_ms:values.at(-1),stdev_ms:Math.sqrt(values.reduce((s,v)=>s+(v-mean)**2,0)/values.length)};}
   await writeFile(join(output,'results.json'),JSON.stringify({environment,results:rows},null,2)+'\n');
  }
 }finally{
@@ -131,4 +137,4 @@ try{
  await writeFile(join(output,'results.json'),JSON.stringify({environment,results:rows},null,2)+'\n');
  await browser?.close();server?.closeAllConnections();server?.close();for(const child of processes)child.kill();await rm(data,{recursive:true,force:true});
 }
-if(environment.source_changed_during_run||environment.ending_commit!==environment.commit||rows.some(r=>r.errors.length||r.samples.length!==repeats))process.exitCode=1;
+if(environment.source_changed_during_run||environment.ending_commit!==environment.commit||rows.some(r=>r.errors.length||r.workflow_errors.length||r.samples.length!==repeats))process.exitCode=1;
