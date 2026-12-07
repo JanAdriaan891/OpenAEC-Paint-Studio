@@ -27,4 +27,9 @@ On Windows use the installed `paint-mcp.exe` path. API and MCP must use the same
 | `paint_undo` | Remove the last operation with `expectedRevision` |
 | `paint_export_png` | Return the rendered PNG as an MCP image block |
 
+`paint_create_document` accepts an optional `background`: `"transparent"` or
+`"#RRGGBB"`. Omitting it keeps the white default. Use `"transparent"` when importing
+a PNG as an image operation and exporting with alpha; an opaque white background
+would otherwise flatten its transparency.
+
 The tool names and document schema remain compatible with 2026.43.1. Ask a host to create an image, draw operations using the returned revision, then export the PNG. Retrieve its document ID in the editor's API dialog to continue editing. Transfers are explicit; there is no background synchronization.

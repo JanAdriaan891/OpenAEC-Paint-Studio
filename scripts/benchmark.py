@@ -20,8 +20,12 @@ output.mkdir(parents=True, exist_ok=True)
 
 def source_hash():
     files = [root / 'Cargo.toml', root / 'Cargo.lock']
-    files += sorted((root / 'crates/paint-core').rglob('*.rs'))
-    files.append(root / 'crates/paint-core/Cargo.toml')
+    # Include patched dependencies and embedded fonts, not just paint-core.
+    # Otherwise decoder/font changes could retain the same claimed fingerprint.
+    for folder in ['crates', 'vendor', 'assets/fonts']:
+        files += sorted(p for p in (root / folder).rglob('*')
+                        if p.suffix in {'.rs', '.toml', '.ttf', '.otf'})
+    files += sorted((root / 'scripts').glob('benchmark*'))
     digest = hashlib.sha256()
     for path in files:
         digest.update(str(path.relative_to(root)).encode())
@@ -62,6 +66,7 @@ subprocess.run(['cargo', 'build', '--release', '--locked', '-p', 'paint-core',
 binary = root / 'target/release/examples/benchmark'
 if os.name == 'nt':
     binary = binary.with_suffix('.exe')
+environment['binary_sha256'] = hashlib.sha256(binary.read_bytes()).hexdigest()
 if hasattr(os, 'getloadavg'):
     environment['load_average_before_samples'] = os.getloadavg()
 results = []

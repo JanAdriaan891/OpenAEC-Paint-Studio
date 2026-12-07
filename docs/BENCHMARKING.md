@@ -46,3 +46,50 @@ For the build's functional baseline use `cargo test --workspace --locked`, `test
 | Browser Chromium | Image-only Open, separate JSON project Open, cancellable Download handoff; draft reload | PNG Clipboard API with permission on HTTPS/localhost; text fields retain text behavior | Actual isolated-profile workflow tests passed on Chromium 156.0.8078.4/Linux; other browser engines pending |
 
 The [Arboard adapter documentation](https://docs.rs/arboard/3.7.0/arboard/struct.Clipboard.html) describes native clipboard transport, not proof that every other application preserves alpha. A browser download handoff cannot establish completion on disk; cancellation of our dialog is tested independently. Native saves return success only after the complete file has replaced its target.
+
+## Reproduce the automation comparison
+
+The separate `scripts/benchmark-automation.mjs` measures technical **automation
+routes**, not mouse/keyboard usability. It compares native Paint REST, native MCP
+stdio, a pinned local JS Paint test adapter and the documented Photopea Live
+Messaging API on identical 1200×800 and 3840×2160 synthetic diagram PNGs.
+`scripts/benchmark-input.py` generates the shared input (including alpha).
+The noisy, photographic-pattern and 6000×4000 stress inputs of the native core
+benchmark remain a separate dataset; no speed score compares different sizes.
+
+```sh
+cargo build --release --locked -p paint-core --example benchmark
+cargo build --release --locked -p paint-services
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+git clone https://github.com/1j01/jspaint.git artifacts/references/jspaint
+git -C artifacts/references/jspaint checkout 53be67ab8c47cc0d2168899e7481bc04839c4c81
+# Python 3 + Pillow; Node 24 + the locked Playwright development dependency.
+node scripts/benchmark-automation.mjs --samples 5
+```
+
+The runner starts an authenticated API with a random token and temporary data
+directory. It uses isolated headless contexts, never a user's browser or drafts.
+JS Paint stays in the ignored reference checkout, is not shipped with Paint and
+uses its own image reader, history and PNG writer. Its annotation test callback
+draws through Canvas2D; it is **not** a public automation or editable-text API.
+Photopea uses its published `postMessage` interface, with only synthetic inputs.
+Its reported version and dated script asset URLs/ETags are captured. If it is
+unreachable, record an unavailable/error result; never replace it with a fake time.
+
+Each sample opens the input, exports PNG, adds three labels and a filled amber
+rectangle, then exports again. Input preparation/read and application launch are
+outside the clock; protocol/serialization, rendering and encoding are included.
+Pillow validates exported dimensions, roundtrip premultiplied RGBA (tolerance 3),
+the expected rectangle and untouched alpha **outside** the measured interval.
+Failures retain their error instead of being assigned a zero score. A phase has
+a 60-second timeout. Reports preserve five samples, median, range, standard
+deviation, CPU/OS/load, commits and binary/input/output SHA256. Fresh contexts do
+not mean fresh native processes: the browser and native service processes are
+shared within a run. Native core samples use five separate processes instead.
+
+REST, MCP, a test callback and Photopea messaging have different setup and
+serialization costs. These observations cannot establish a ranking of editor
+speed, first-time ease or user task completion. Browser startup, native dialogs,
+Finder/Open With, physical clipboard ownership and first-time users must retain
+their separate evidence status in the report.

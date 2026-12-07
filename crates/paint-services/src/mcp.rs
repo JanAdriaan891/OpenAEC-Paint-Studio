@@ -10,7 +10,7 @@ pub fn tools() -> Vec<Value> {
     let schema = |properties: Value, required: Vec<&str>| json!({"type":"object","properties":properties,"required":required,"additionalProperties":false});
     vec![
         json!({"name":"paint_list_documents","description":"List documents stored in the local Paint API workspace.","inputSchema":schema(json!({}),vec![])}),
-        json!({"name":"paint_create_document","description":"Create a blank Paint document and return UUID and revision.","inputSchema":schema(json!({"name":{"type":"string","minLength":1,"maxLength":120},"width":{"type":"integer","minimum":1,"maximum":4096,"default":1200},"height":{"type":"integer","minimum":1,"maximum":4096,"default":800}}),vec!["name"])}),
+        json!({"name":"paint_create_document","description":"Create a blank Paint document and return UUID and revision.","inputSchema":schema(json!({"name":{"type":"string","minLength":1,"maxLength":120},"width":{"type":"integer","minimum":1,"maximum":4096,"default":1200},"height":{"type":"integer","minimum":1,"maximum":4096,"default":800},"background":{"type":"string","pattern":"^(transparent|#[0-9a-fA-F]{6})$","default":"#ffffff"}}),vec!["name"])}),
         json!({"name":"paint_get_document","description":"Read a document and its revision before editing.","inputSchema":schema(json!({"id":id}),vec!["id"])}),
         json!({"name":"paint_draw","description":"Append brush, eraser, fill, line, rectangle, ellipse, text or image operations. Coordinates in canvas pixels; colors #RRGGBB; size 1–200; opacity 0–1. Requires the revision just read.","inputSchema":schema(json!({"id":id,"expectedRevision":rev,"operations":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","properties":{"type":{"enum":["brush","eraser","fill","line","rectangle","ellipse","text","image"]},"color":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$"},"size":{"type":"number","minimum":1,"maximum":200},"opacity":{"type":"number","minimum":0,"maximum":1},"points":{"type":"array","items":{"type":"object","properties":{"x":{"type":"number"},"y":{"type":"number"}},"required":["x","y"]}},"from":{"type":"object"},"to":{"type":"object"},"at":{"type":"object"},"filled":{"type":"boolean"},"text":{"type":"string"},"fontFamily":{"enum":["sans-serif","serif","monospace"]},"bold":{"type":"boolean"},"transform":{"type":"array","minItems":6,"maxItems":6,"items":{"type":"number"}},"data":{"type":"string"},"sourceSize":{"type":"object"}},"required":["type"]}}}),vec!["id","expectedRevision","operations"])}),
         json!({"name":"paint_undo","description":"Remove the last operation using the current revision.","inputSchema":schema(json!({"id":id,"expectedRevision":rev}),vec!["id","expectedRevision"])}),
@@ -58,7 +58,15 @@ impl Client {
                 let w = args["width"].as_u64().unwrap_or(1200);
                 let h = args["height"].as_u64().unwrap_or(800);
                 ensure!(w <= 4096 && h <= 4096, "Invalid dimensions");
-                let d = Document::new(w as u32, h as u32, args["name"].as_str().unwrap_or(""));
+                let mut d = Document::new(w as u32, h as u32, args["name"].as_str().unwrap_or(""));
+                if let Some(background) = args.get("background") {
+                    d.background = background
+                        .as_str()
+                        .ok_or_else(|| {
+                            anyhow::anyhow!("Background must be a color or transparent")
+                        })?
+                        .to_owned();
+                }
                 d.validate()?;
                 (
                     reqwest::Method::POST,
