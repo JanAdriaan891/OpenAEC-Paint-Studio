@@ -76,3 +76,9 @@ JS Paint and Photopea. Independent Pillow validation accepts 30 full annotations
 no annotation timing. The partial benchmark correctly exits nonzero. This is
 separate from the green application regression tests and is not a Photopea bug
 claim. Physical native acceptance and first-time-user tests in #7 remain open.
+
+Browser project-reopen acceptance waits for the download dialog to detach and
+two animation frames to process the Rust save completion before the next chord.
+File-picker chords stay held for 50 ms so modifier down/up events span an iced
+frame. This avoids a test race with download/focus completion without retrying
+failed assertions or relaxing document/clipboard checks.
