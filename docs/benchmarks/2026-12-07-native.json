@@ -1,0 +1,654 @@
+{
+  "environment": {
+    "started_at_utc": "2026-12-07T07:02:27.276121+00:00",
+    "commit": "bbcbae30140c39b1383bf8651e80ab27d9b81077",
+    "working_tree_dirty": false,
+    "os": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu": "x86_64",
+    "logical_cpus": 8,
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "source_sha256": "ba5c7a836c54a7269006852e08948e491981da957146afebfdf8897a9ddee76c",
+    "build": "release, locked Cargo dependencies",
+    "method": "Five separate native processes per image on a shared workstation. Input generation, file read and compilation excluded from phase timings. Process RSS includes allocations across all phases. Technical timings, not human task times or competitor comparisons.",
+    "cpu_info": "AMD Ryzen 7 3700U with Radeon Vega Mobile Gfx",
+    "memory_total": "MemTotal:       14254792 kB",
+    "binary_sha256": "495c7ab9cdb44ce2de9fe81aa1d8329de850009bb287bccc68ef795f80e20a60",
+    "load_average_before_samples": [
+      1.64306640625,
+      5.20166015625,
+      7.25439453125
+    ],
+    "completed_at_utc": "2026-12-07T07:03:00.196752+00:00",
+    "source_changed_during_run": false
+  },
+  "results": [
+    {
+      "input": "1200x800.png",
+      "sha256": "77a86130f6140147a5bb7348136d8f3c091d413184d3154150c8e832329f63f2",
+      "samples": [
+        {
+          "canvas": {
+            "height": 800,
+            "width": 1200
+          },
+          "input_bytes": 1449174,
+          "original": {
+            "height": 800,
+            "width": 1200
+          },
+          "output_bytes": 1692240,
+          "peak_process_rss_kib": 62904,
+          "project_bytes": 2257383,
+          "resized": false,
+          "timings_ms": {
+            "automated_annotate_crop_align_export": 69.00483200000001,
+            "export_png": 37.747886,
+            "open": 35.382321000000005,
+            "pixel_drag_prepare": 24.480272,
+            "pixel_drag_preview": 2.225439,
+            "pixel_move_flatten": 44.018556000000004,
+            "project_read_and_validate_render": 27.142369,
+            "project_write": 4.438257999999999,
+            "render": 21.581606999999998,
+            "undo_redo": 0.00135
+          },
+          "version": "2026.45.0"
+        },
+        {
+          "canvas": {
+            "height": 800,
+            "width": 1200
+          },
+          "input_bytes": 1449174,
+          "original": {
+            "height": 800,
+            "width": 1200
+          },
+          "output_bytes": 1692240,
+          "peak_process_rss_kib": 62936,
+          "project_bytes": 2257383,
+          "resized": false,
+          "timings_ms": {
+            "automated_annotate_crop_align_export": 66.663464,
+            "export_png": 37.018805,
+            "open": 40.053177000000005,
+            "pixel_drag_prepare": 23.650448,
+            "pixel_drag_preview": 1.883156,
+            "pixel_move_flatten": 42.059146999999996,
+            "project_read_and_validate_render": 27.910459,
+            "project_write": 4.398506,
+            "render": 21.331876,
+            "undo_redo": 0.000871
+          },
+          "version": "2026.45.0"
+        },
+        {
+          "canvas": {
+            "height": 800,
+            "width": 1200
+          },
+          "input_bytes": 1449174,
+          "original": {
+            "height": 800,
+            "width": 1200
+          },
+          "output_bytes": 1692240,
+          "peak_process_rss_kib": 62804,
+          "project_bytes": 2257383,
+          "resized": false,
+          "timings_ms": {
+            "automated_annotate_crop_align_export": 67.80475,
+            "export_png": 40.504504,
+            "open": 39.330878,
+            "pixel_drag_prepare": 23.70176,
+            "pixel_drag_preview": 1.875516,
+            "pixel_move_flatten": 43.113688999999994,
+            "project_read_and_validate_render": 27.077696,
+            "project_write": 4.115925000000001,
+            "render": 24.719952,
+            "undo_redo": 0.000829
+          },
+          "version": "2026.45.0"
+        },
+        {
+          "canvas": {
+            "height": 800,
+            "width": 1200
+          },
+          "input_bytes": 1449174,
+          "original": {
+            "height": 800,
+            "width": 1200
+          },
+          "output_bytes": 1692240,
+          "peak_process_rss_kib": 62812,
+          "project_bytes": 2257383,
+          "resized": false,
+          "timings_ms": {
+            "automated_annotate_crop_align_export": 65.271888,
+            "export_png": 38.236604,
+            "open": 39.882479,
+            "pixel_drag_prepare": 24.375337000000002,
+            "pixel_drag_preview": 1.5513320000000002,
+            "pixel_move_flatten": 40.788205,
+            "project_read_and_validate_render": 28.465391,
+            "project_write": 4.183628,
+            "render": 21.242501999999998,
+            "undo_redo": 0.00106
+          },
+          "version": "2026.45.0"
+        },
+        {
+          "canvas": {
+            "height": 800,
+            "width": 1200
+          },
+          "input_bytes": 1449174,
+          "original": {
+            "height": 800,
+            "width": 1200
+          },
+          "output_bytes": 1692240,
+          "peak_process_rss_kib": 62980,
+          "project_bytes": 2257383,
+          "resized": false,
+          "timings_ms": {
+            "automated_annotate_crop_align_export": 67.550495,
+            "export_png": 37.979312,
+            "open": 39.627039,
+            "pixel_drag_prepare": 24.389197000000003,
+            "pixel_drag_preview": 1.642766,
+            "pixel_move_flatten": 41.062395,
+            "project_read_and_validate_render": 26.535692,
+            "project_write": 4.658087,
+            "render": 20.790653,
+            "undo_redo": 0.00103
+          },
+          "version": "2026.45.0"
+        }
+      ],
+      "errors": [],
+      "summary": {
+        "automated_annotate_crop_align_export": {
+          "median_ms": 67.550495,
+          "min_ms": 65.271888,
+          "max_ms": 69.00483200000001,
+          "stdev_ms": 1.2437056694235016
+        },
+        "export_png": {
+          "median_ms": 37.979312,
+          "min_ms": 37.018805,
+          "max_ms": 40.504504,
+          "stdev_ms": 1.1758362984644406
+        },
+        "open": {
+          "median_ms": 39.627039,
+          "min_ms": 35.382321000000005,
+          "max_ms": 40.053177000000005,
+          "stdev_ms": 1.7534733864173004
+        },
+        "pixel_drag_prepare": {
+          "median_ms": 24.375337000000002,
+          "min_ms": 23.650448,
+          "max_ms": 24.480272,
+          "stdev_ms": 0.3641049072525118
+        },
+        "pixel_drag_preview": {
+          "median_ms": 1.875516,
+          "min_ms": 1.5513320000000002,
+          "max_ms": 2.225439,
+          "stdev_ms": 0.23401818081371373
+        },
+        "pixel_move_flatten": {
+          "median_ms": 42.059146999999996,
+          "min_ms": 40.788205,
+          "max_ms": 44.018556000000004,
+          "stdev_ms": 1.2205548471005476
+        },
+        "project_read_and_validate_render": {
+          "median_ms": 27.142369,
+          "min_ms": 26.535692,
+          "max_ms": 28.465391,
+          "stdev_ms": 0.6796240449709235
+        },
+        "project_write": {
+          "median_ms": 4.398506,
+          "min_ms": 4.115925000000001,
+          "max_ms": 4.658087,
+          "stdev_ms": 0.1934612680278922
+        },
+        "render": {
+          "median_ms": 21.331876,
+          "min_ms": 20.790653,
+          "max_ms": 24.719952,
+          "stdev_ms": 1.4165925458593942
+        },
+        "undo_redo": {
+          "median_ms": 0.00103,
+          "min_ms": 0.000829,
+          "max_ms": 0.00135,
+          "stdev_ms": 0.00018382709267134704
+        }
+      }
+    },
+    {
+      "input": "3840x2160.png",
+      "sha256": "f4b4ae9bc092f009b49e5ad4c958dd4fa4328b6b8b242969d33326f7585e503d",
+      "samples": [
+        {
+          "canvas": {
+            "height": 2160,
+            "width": 3840
+          },
+          "input_bytes": 12513661,
+          "original": {
+            "height": 2160,
+            "width": 3840
+          },
+          "output_bytes": 14593744,
+          "peak_process_rss_kib": 417740,
+          "project_bytes": 19459393,
+          "resized": false,
+          "timings_ms": {
+            "automated_annotate_crop_align_export": 469.290427,
+            "export_png": 332.206274,
+            "open": 288.948041,
+            "pixel_drag_prepare": 211.594442,
+            "pixel_drag_preview": 22.260069,
+            "pixel_move_flatten": 376.470714,
+            "project_read_and_validate_render": 236.35969200000002,
+            "project_write": 38.613355,
+            "render": 193.025919,
+            "undo_redo": 0.000911
+          },
+          "version": "2026.45.0"
+        },
+        {
+          "canvas": {
+            "height": 2160,
+            "width": 3840
+          },
+          "input_bytes": 12513661,
+          "original": {
+            "height": 2160,
+            "width": 3840
+          },
+          "output_bytes": 14593744,
+          "peak_process_rss_kib": 417828,
+          "project_bytes": 19459393,
+          "resized": false,
+          "timings_ms": {
+            "automated_annotate_crop_align_export": 460.141028,
+            "export_png": 354.718498,
+            "open": 306.783001,
+            "pixel_drag_prepare": 215.164547,
+            "pixel_drag_preview": 22.796677000000003,
+            "pixel_move_flatten": 388.683216,
+            "project_read_and_validate_render": 241.982756,
+            "project_write": 40.465804,
+            "render": 191.520997,
+            "undo_redo": 0.00115
+          },
+          "version": "2026.45.0"
+        },
+        {
+          "canvas": {
+            "height": 2160,
+            "width": 3840
+          },
+          "input_bytes": 12513661,
+          "original": {
+            "height": 2160,
+            "width": 3840
+          },
+          "output_bytes": 14593744,
+          "peak_process_rss_kib": 417548,
+          "project_bytes": 19459393,
+          "resized": false,
+          "timings_ms": {
+            "automated_annotate_crop_align_export": 460.541749,
+            "export_png": 343.876852,
+            "open": 303.816855,
+            "pixel_drag_prepare": 208.616062,
+            "pixel_drag_preview": 21.631759,
+            "pixel_move_flatten": 370.765235,
+            "project_read_and_validate_render": 224.125548,
+            "project_write": 38.731777,
+            "render": 195.23553299999998,
+            "undo_redo": 0.00119
+          },
+          "version": "2026.45.0"
+        },
+        {
+          "canvas": {
+            "height": 2160,
+            "width": 3840
+          },
+          "input_bytes": 12513661,
+          "original": {
+            "height": 2160,
+            "width": 3840
+          },
+          "output_bytes": 14593744,
+          "peak_process_rss_kib": 417632,
+          "project_bytes": 19459393,
+          "resized": false,
+          "timings_ms": {
+            "automated_annotate_crop_align_export": 474.63813,
+            "export_png": 336.57777300000004,
+            "open": 306.565753,
+            "pixel_drag_prepare": 218.67139699999998,
+            "pixel_drag_preview": 22.433248,
+            "pixel_move_flatten": 388.477448,
+            "project_read_and_validate_render": 225.30358,
+            "project_write": 37.467974,
+            "render": 195.982,
+            "undo_redo": 0.00129
+          },
+          "version": "2026.45.0"
+        },
+        {
+          "canvas": {
+            "height": 2160,
+            "width": 3840
+          },
+          "input_bytes": 12513661,
+          "original": {
+            "height": 2160,
+            "width": 3840
+          },
+          "output_bytes": 14593744,
+          "peak_process_rss_kib": 417764,
+          "project_bytes": 19459393,
+          "resized": false,
+          "timings_ms": {
+            "automated_annotate_crop_align_export": 441.796929,
+            "export_png": 333.279001,
+            "open": 291.42924999999997,
+            "pixel_drag_prepare": 216.788068,
+            "pixel_drag_preview": 22.402043,
+            "pixel_move_flatten": 393.865095,
+            "project_read_and_validate_render": 223.277744,
+            "project_write": 36.537882,
+            "render": 183.14739899999998,
+            "undo_redo": 0.00131
+          },
+          "version": "2026.45.0"
+        }
+      ],
+      "errors": [],
+      "summary": {
+        "automated_annotate_crop_align_export": {
+          "median_ms": 460.541749,
+          "min_ms": 441.796929,
+          "max_ms": 474.63813,
+          "stdev_ms": 11.171740164456226
+        },
+        "export_png": {
+          "median_ms": 336.57777300000004,
+          "min_ms": 332.206274,
+          "max_ms": 354.718498,
+          "stdev_ms": 8.357070029397063
+        },
+        "open": {
+          "median_ms": 303.816855,
+          "min_ms": 288.948041,
+          "max_ms": 306.783001,
+          "stdev_ms": 7.721174552258437
+        },
+        "pixel_drag_prepare": {
+          "median_ms": 215.164547,
+          "min_ms": 208.616062,
+          "max_ms": 218.67139699999998,
+          "stdev_ms": 3.6217580567398144
+        },
+        "pixel_drag_preview": {
+          "median_ms": 22.402043,
+          "min_ms": 21.631759,
+          "max_ms": 22.796677000000003,
+          "stdev_ms": 0.38023232755798225
+        },
+        "pixel_move_flatten": {
+          "median_ms": 388.477448,
+          "min_ms": 370.765235,
+          "max_ms": 393.865095,
+          "stdev_ms": 8.608658112783349
+        },
+        "project_read_and_validate_render": {
+          "median_ms": 225.30358,
+          "min_ms": 223.277744,
+          "max_ms": 241.982756,
+          "stdev_ms": 7.557329978824
+        },
+        "project_write": {
+          "median_ms": 38.613355,
+          "min_ms": 36.537882,
+          "max_ms": 40.465804,
+          "stdev_ms": 1.3230710771925434
+        },
+        "render": {
+          "median_ms": 193.025919,
+          "min_ms": 183.14739899999998,
+          "max_ms": 195.982,
+          "stdev_ms": 4.5986667844678495
+        },
+        "undo_redo": {
+          "median_ms": 0.00119,
+          "min_ms": 0.000911,
+          "max_ms": 0.00131,
+          "stdev_ms": 0.0001427450874811459
+        }
+      }
+    },
+    {
+      "input": "6000x4000.png",
+      "sha256": "78cc41f7382cea6d18f7871ab1c6dd815c9d0cada0b5021f3c9d5193ce621df2",
+      "samples": [
+        {
+          "canvas": {
+            "height": 2364,
+            "width": 3546
+          },
+          "input_bytes": 36204792,
+          "original": {
+            "height": 4000,
+            "width": 6000
+          },
+          "output_bytes": 17469553,
+          "peak_process_rss_kib": 489612,
+          "project_bytes": 23293805,
+          "resized": true,
+          "timings_ms": {
+            "automated_annotate_crop_align_export": 508.260987,
+            "export_png": 365.301037,
+            "open": 1487.119479,
+            "pixel_drag_prepare": 215.303218,
+            "pixel_drag_preview": 12.545912,
+            "pixel_move_flatten": 412.588679,
+            "project_read_and_validate_render": 247.354828,
+            "project_write": 44.545248,
+            "render": 231.38610300000002,
+            "undo_redo": 0.00091
+          },
+          "version": "2026.45.0"
+        },
+        {
+          "canvas": {
+            "height": 2364,
+            "width": 3546
+          },
+          "input_bytes": 36204792,
+          "original": {
+            "height": 4000,
+            "width": 6000
+          },
+          "output_bytes": 17469553,
+          "peak_process_rss_kib": 489628,
+          "project_bytes": 23293805,
+          "resized": true,
+          "timings_ms": {
+            "automated_annotate_crop_align_export": 514.801031,
+            "export_png": 364.374109,
+            "open": 1449.967378,
+            "pixel_drag_prepare": 215.28820100000002,
+            "pixel_drag_preview": 12.603240999999999,
+            "pixel_move_flatten": 417.929565,
+            "project_read_and_validate_render": 239.683773,
+            "project_write": 45.157522,
+            "render": 231.71165399999998,
+            "undo_redo": 0.0020109999999999998
+          },
+          "version": "2026.45.0"
+        },
+        {
+          "canvas": {
+            "height": 2364,
+            "width": 3546
+          },
+          "input_bytes": 36204792,
+          "original": {
+            "height": 4000,
+            "width": 6000
+          },
+          "output_bytes": 17469553,
+          "peak_process_rss_kib": 489588,
+          "project_bytes": 23293805,
+          "resized": true,
+          "timings_ms": {
+            "automated_annotate_crop_align_export": 506.31875199999996,
+            "export_png": 363.728196,
+            "open": 1439.266999,
+            "pixel_drag_prepare": 215.380056,
+            "pixel_drag_preview": 12.936912,
+            "pixel_move_flatten": 414.825824,
+            "project_read_and_validate_render": 239.192745,
+            "project_write": 44.80402,
+            "render": 233.42494,
+            "undo_redo": 0.00073
+          },
+          "version": "2026.45.0"
+        },
+        {
+          "canvas": {
+            "height": 2364,
+            "width": 3546
+          },
+          "input_bytes": 36204792,
+          "original": {
+            "height": 4000,
+            "width": 6000
+          },
+          "output_bytes": 17469553,
+          "peak_process_rss_kib": 489528,
+          "project_bytes": 23293805,
+          "resized": true,
+          "timings_ms": {
+            "automated_annotate_crop_align_export": 501.32351600000004,
+            "export_png": 378.004533,
+            "open": 1510.112549,
+            "pixel_drag_prepare": 211.797781,
+            "pixel_drag_preview": 12.502413,
+            "pixel_move_flatten": 409.54345800000004,
+            "project_read_and_validate_render": 236.29050900000001,
+            "project_write": 43.722369,
+            "render": 247.550096,
+            "undo_redo": 0.00126
+          },
+          "version": "2026.45.0"
+        },
+        {
+          "canvas": {
+            "height": 2364,
+            "width": 3546
+          },
+          "input_bytes": 36204792,
+          "original": {
+            "height": 4000,
+            "width": 6000
+          },
+          "output_bytes": 17469553,
+          "peak_process_rss_kib": 489500,
+          "project_bytes": 23293805,
+          "resized": true,
+          "timings_ms": {
+            "automated_annotate_crop_align_export": 504.765168,
+            "export_png": 361.79853699999995,
+            "open": 1542.633716,
+            "pixel_drag_prepare": 210.355379,
+            "pixel_drag_preview": 13.221418,
+            "pixel_move_flatten": 412.49456000000004,
+            "project_read_and_validate_render": 234.872552,
+            "project_write": 42.946359,
+            "render": 232.250303,
+            "undo_redo": 0.0009
+          },
+          "version": "2026.45.0"
+        }
+      ],
+      "errors": [],
+      "summary": {
+        "automated_annotate_crop_align_export": {
+          "median_ms": 506.31875199999996,
+          "min_ms": 501.32351600000004,
+          "max_ms": 514.801031,
+          "stdev_ms": 4.47399461272563
+        },
+        "export_png": {
+          "median_ms": 364.374109,
+          "min_ms": 361.79853699999995,
+          "max_ms": 378.004533,
+          "stdev_ms": 5.796517101490776
+        },
+        "open": {
+          "median_ms": 1487.119479,
+          "min_ms": 1439.266999,
+          "max_ms": 1542.633716,
+          "stdev_ms": 38.13714020399395
+        },
+        "pixel_drag_prepare": {
+          "median_ms": 215.28820100000002,
+          "min_ms": 210.355379,
+          "max_ms": 215.380056,
+          "stdev_ms": 2.130353281313597
+        },
+        "pixel_drag_preview": {
+          "median_ms": 12.603240999999999,
+          "min_ms": 12.502413,
+          "max_ms": 13.221418,
+          "stdev_ms": 0.27602281018017333
+        },
+        "pixel_move_flatten": {
+          "median_ms": 412.588679,
+          "min_ms": 409.54345800000004,
+          "max_ms": 417.929565,
+          "stdev_ms": 2.7882508776050487
+        },
+        "project_read_and_validate_render": {
+          "median_ms": 239.192745,
+          "min_ms": 234.872552,
+          "max_ms": 247.354828,
+          "stdev_ms": 4.325237069932536
+        },
+        "project_write": {
+          "median_ms": 44.545248,
+          "min_ms": 42.946359,
+          "max_ms": 45.157522,
+          "stdev_ms": 0.7993085183788796
+        },
+        "render": {
+          "median_ms": 232.250303,
+          "min_ms": 231.38610300000002,
+          "max_ms": 247.550096,
+          "stdev_ms": 6.18174589484082
+        },
+        "undo_redo": {
+          "median_ms": 0.00091,
+          "min_ms": 0.00073,
+          "max_ms": 0.0020109999999999998,
+          "stdev_ms": 0.0004580778973056874
+        }
+      }
+    }
+  ]
+}

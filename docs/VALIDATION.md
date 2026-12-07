@@ -59,3 +59,26 @@ checks the editable draft is unchanged, continues the save/edit workflow and
 independently reads back the red/blue pixels of valid BMP/ICO imports. It also
 opens the valid WebP control. These automated checks do not close the remaining
 physical-platform and human-task acceptance in issue #7.
+
+## Workflow measurements and MCP alpha — 7 December 2026
+
+PR #9's decoder repairs are merged into main. MCP document creation now accepts
+an optional `background` (`transparent` or a valid hex color), preserving white
+when omitted. The four release-mode service integration tests pass, including
+real transparent PNG output, default/explicit colors and invalid input rejection.
+The seven-platform workflow passes with 48 workspace tests and both browser
+suites for this Rust implementation.
+
+The [dated report and raw data](benchmarks/2026-12-07.md) preserve 15 isolated
+native stress samples and 40 automation roundtrips across Paint REST/MCP,
+JS Paint and Photopea. Independent Pillow validation accepts 30 full annotations;
+10 Photopea reference-script annotations fail the visible-label check and receive
+no annotation timing. The partial benchmark correctly exits nonzero. This is
+separate from the green application regression tests and is not a Photopea bug
+claim. Physical native acceptance and first-time-user tests in #7 remain open.
+
+Browser project-reopen acceptance waits for the download dialog to detach and
+two animation frames to process the Rust save completion before the next chord.
+File-picker chords stay held for 50 ms so modifier down/up events span an iced
+frame. This avoids a test race with download/focus completion without retrying
+failed assertions or relaxing document/clipboard checks.

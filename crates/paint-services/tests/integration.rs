@@ -66,9 +66,10 @@ async fn api_and_mcp_share_the_real_renderer_and_revision_control() {
         .await
         .unwrap();
     assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 6);
-    let create=client.handle(&json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"paint_create_document","arguments":{"name":"MCP Raster","width":64,"height":64}}}),&mut initialized).await.unwrap();
+    let create=client.handle(&json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"paint_create_document","arguments":{"name":"MCP Raster","width":64,"height":64,"background":"transparent"}}}),&mut initialized).await.unwrap();
     let created: Value =
         serde_json::from_str(create["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(created["document"]["background"], "transparent");
     let id = created["id"].as_str().unwrap();
     let draw=client.handle(&json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"paint_draw","arguments":{"id":id,"expectedRevision":1,"operations":[{"type":"rectangle","from":{"x":5,"y":5},"to":{"x":50,"y":50},"size":2,"opacity":1,"color":"#d97706","filled":true}]}}}),&mut initialized).await.unwrap();
     assert_ne!(draw["result"]["isError"], true);
@@ -88,6 +89,7 @@ async fn api_and_mcp_share_the_real_renderer_and_revision_control() {
         .unwrap();
     let p = paint_core::codec::decode_png(&bytes).unwrap();
     assert_eq!(p.pixel(20, 20).unwrap().demultiply().red(), 217);
+    assert_eq!(p.pixel(0, 0).unwrap().alpha(), 0);
     let undo=client.handle(&json!({"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"paint_undo","arguments":{"id":id,"expectedRevision":2}}}),&mut initialized).await.unwrap();
     assert_ne!(undo["result"]["isError"], true);
     let stored: Value = authorized(&format!("/v1/documents/{id}"))
@@ -110,6 +112,25 @@ async fn api_and_mcp_share_the_real_renderer_and_revision_control() {
         .await
         .unwrap();
     assert_eq!(invalid.status(), 400);
+    for (background, expected) in [
+        (None, Some("#ffffff")),
+        (Some("#123456"), Some("#123456")),
+        (Some("invalid"), None),
+    ] {
+        let mut arguments = json!({"name":"Background contract","width":16,"height":16});
+        if let Some(value) = background {
+            arguments["background"] = json!(value);
+        }
+        let response = client.handle(&json!({"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"paint_create_document","arguments":arguments}}), &mut initialized).await.unwrap();
+        if let Some(expected) = expected {
+            let doc: Value =
+                serde_json::from_str(response["result"]["content"][0]["text"].as_str().unwrap())
+                    .unwrap();
+            assert_eq!(doc["document"]["background"], expected);
+        } else {
+            assert_eq!(response["result"]["isError"], true);
+        }
+    }
     server.abort();
 }
 #[test]
