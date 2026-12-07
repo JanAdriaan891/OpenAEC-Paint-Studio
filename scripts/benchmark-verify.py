@@ -24,6 +24,12 @@ elif task == 'annotate':
     color = after.getpixel((700, 150))
     result['rectangle_pixel'] = list(color)
     assert color == (217, 119, 6, 255), color
+    result['label_regions_changed'] = []
+    for box in [(30, 20, 180, 90), (190, 50, 340, 120), (350, 80, 500, 150)]:
+        delta = ImageChops.difference(before.crop(box), after.crop(box)).convert('RGB')
+        changed = max(high for low, high in delta.getextrema()) > 16
+        result['label_regions_changed'].append(changed)
+        assert changed, f'No visible label in {box}'
     # Untouched transparent area must still be transparent.
     assert after.getpixel((10, 500))[3] == before.getpixel((10, 500))[3]
 else:
